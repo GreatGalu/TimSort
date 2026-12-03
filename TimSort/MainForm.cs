@@ -38,7 +38,7 @@ namespace TimSort
         }
 
         /// <summary>
-        /// Inicializa las estrategias para cada tipo de dato:
+        /// Inicializa las estrategias para cada tipo de dato requerido:
         /// Enteros, Flotantes, Letras, Palabras (con comparadores normalizados) y Objeto Personalizado.
         /// </summary>
         private void InitializeDataStrategies()
@@ -84,6 +84,7 @@ namespace TimSort
             if (CurrentStrategy is null) return;
 
             ResetVisualizerState();
+            UpdateOriginalDisplay(CurrentStrategy.GetOriginalItems());
             UpdateDisplay(CurrentStrategy.GetItems());
             PopulateMatrix();
             PopulateMovements(CurrentStrategy.LastMetrics?.MovementsLog);
@@ -116,13 +117,14 @@ namespace TimSort
 
                 CurrentStrategy.Generate(count);
                 ResetVisualizerState();
+                UpdateOriginalDisplay(CurrentStrategy.GetOriginalItems());
                 UpdateDisplay(CurrentStrategy.GetItems());
                 PopulateMatrix();
                 PopulateMovements(null);
                 UpdateTraceDisplay(null);
                 ResetMetricsDisplay();
 
-                statusLabel.Text = $"Generados {CurrentStrategy.Count} elementos correctamente ({CurrentStrategy.DisplayName}).";
+                statusLabel.Text = $"Generados {CurrentStrategy.Count} elementos ({CurrentStrategy.DisplayName}).";
                 lblVisualizerStatus.Text = $"Arreglo generado con {CurrentStrategy.Count} elementos. Listo para ordenar.";
                 pnlVisualizer.Invalidate();
             }
@@ -161,22 +163,23 @@ namespace TimSort
                     numElementCount.Value = Math.Clamp(CurrentStrategy.Count, numElementCount.Minimum, numElementCount.Maximum);
 
                     ResetVisualizerState();
+                    UpdateOriginalDisplay(CurrentStrategy.GetOriginalItems());
                     UpdateDisplay(CurrentStrategy.GetItems());
                     PopulateMatrix();
                     PopulateMovements(null);
                     UpdateTraceDisplay(null);
                     ResetMetricsDisplay();
 
-                    statusLabel.Text = $"¡Importados {CurrentStrategy.Count} elementos desde '{Path.GetFileName(ofd.FileName)}'!";
+                    statusLabel.Text = $"Importados {CurrentStrategy.Count} elementos desde '{Path.GetFileName(ofd.FileName)}'.";
                     lblVisualizerStatus.Text = $"Archivo '{Path.GetFileName(ofd.FileName)}' cargado ({CurrentStrategy.Count} elementos).";
-                    MessageBox.Show($"Se importaron {CurrentStrategy.Count} elementos con éxito como '{CurrentStrategy.DisplayName}'.",
-                        "Importación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Se importaron {CurrentStrategy.Count} elementos como '{CurrentStrategy.DisplayName}'.",
+                        "Importacion Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     pnlVisualizer.Invalidate();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"No se pudo importar el archivo:\n{ex.Message}", "Error de Importación", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"No se pudo importar el archivo:\n{ex.Message}", "Error de Importacion", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {
@@ -208,7 +211,7 @@ namespace TimSort
                 try
                 {
                     CurrentStrategy.Save(sfd.FileName);
-                    MessageBox.Show("¡Archivo guardado con éxito!", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Archivo guardado con exito.", "Informacion", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     statusLabel.Text = $"Archivo guardado: {Path.GetFileName(sfd.FileName)}";
                 }
                 catch (Exception ex)
@@ -246,6 +249,7 @@ namespace TimSort
                 _visualMoveIdx1 = -1;
                 _visualMoveIdx2 = -1;
 
+                UpdateOriginalDisplay(CurrentStrategy.GetOriginalItems());
                 UpdateDisplay(CurrentStrategy.GetItems());
                 UpdateMetrics(metrics);
                 PopulateMatrix();
@@ -253,8 +257,8 @@ namespace TimSort
                 UpdateTraceDisplay(metrics.TraceSteps);
 
                 string dirText = ascending ? "Ascendente" : "Descendente";
-                statusLabel.Text = $"¡Ordenado ({dirText}) en {metrics.ElapsedMilliseconds} ms! {metrics.ComparisonCount:N0} comp., {metrics.MovementCount:N0} mov.";
-                lblVisualizerStatus.Text = $"Ordenado completado ({dirText}) en {metrics.ElapsedMilliseconds} ms. {metrics.VerificationMessage}";
+                statusLabel.Text = $"Ordenado ({dirText}) en {metrics.ElapsedMilliseconds} ms | {metrics.ComparisonCount:N0} comp. | {metrics.MovementCount:N0} mov.";
+                lblVisualizerStatus.Text = $"Ordenamiento completado ({dirText}) en {metrics.ElapsedMilliseconds} ms. {metrics.VerificationMessage}";
 
                 if (chkSound.Checked)
                 {
@@ -347,12 +351,13 @@ namespace TimSort
                 stopwatch.Stop();
                 metrics.ElapsedMilliseconds = stopwatch.ElapsedMilliseconds;
 
-                // Animación de barrido final verde (Green Sweep)
+                // Animación de barrido final verde
                 await AnimateSortedSweep(token);
 
                 _isFullySorted = true;
                 pnlVisualizer.Invalidate();
 
+                UpdateOriginalDisplay(CurrentStrategy.GetOriginalItems());
                 UpdateDisplay(CurrentStrategy.GetItems());
                 UpdateMetrics(metrics);
                 PopulateMatrix();
@@ -364,15 +369,16 @@ namespace TimSort
                     SoundService.PlaySuccessChord();
                 }
 
-                lblVisualizerStatus.Text = $"¡Ordenamiento finalizado con éxito! {metrics.VerificationMessage}";
-                statusLabel.Text = $"¡Visualización completada en {metrics.ElapsedMilliseconds} ms!";
+                lblVisualizerStatus.Text = $"Ordenamiento finalizado. {metrics.VerificationMessage}";
+                statusLabel.Text = $"Visualizacion completada en {metrics.ElapsedMilliseconds} ms.";
             }
             catch (OperationCanceledException)
             {
                 stopwatch.Stop();
-                lblVisualizerStatus.Text = "⏹ Animación detenida por el usuario.";
-                statusLabel.Text = "Visualización cancelada.";
+                lblVisualizerStatus.Text = "Animacion detenida por el usuario.";
+                statusLabel.Text = "Visualizacion cancelada.";
                 ResetVisualizerState();
+                UpdateOriginalDisplay(CurrentStrategy.GetOriginalItems());
                 UpdateDisplay(CurrentStrategy.GetItems());
                 pnlVisualizer.Invalidate();
             }
@@ -412,7 +418,7 @@ namespace TimSort
 
         private void tbSpeed_Scroll(object? sender, EventArgs e)
         {
-            lblSpeed.Text = $"Velocidad animación: {tbSpeed.Value} ms";
+            lblSpeed.Text = $"Velocidad animacion: {tbSpeed.Value} ms";
         }
 
         private void SetExecutionState(bool isRunning)
@@ -453,8 +459,8 @@ namespace TimSort
 
             if (CurrentStrategy is null || CurrentStrategy.Count == 0)
             {
-                using var font = new Font("Segoe UI", 12F, FontStyle.Regular);
-                using var brush = new SolidBrush(Color.DarkGray);
+                using var font = new Font("Segoe UI", 11F, FontStyle.Regular);
+                using var brush = new SolidBrush(Color.FromArgb(148, 163, 184));
                 string msg = "No hay datos para mostrar. Genere o importe datos primero.";
                 var size = g.MeasureString(msg, font);
                 g.DrawString(msg, font, brush, (w - size.Width) / 2, (h - size.Height) / 2);
@@ -465,12 +471,13 @@ namespace TimSort
             float barWidth = (float)w / count;
             var items = CurrentStrategy.GetItems();
 
-            using var defaultBrush = new SolidBrush(Color.FromArgb(41, 128, 185)); // Azul brillante
-            using var compareBrush = new SolidBrush(Color.FromArgb(231, 76, 60));   // Rojo Carmesí (Comparación)
-            using var moveBrush = new SolidBrush(Color.FromArgb(243, 156, 18));    // Naranja (Movimiento / Swap)
-            using var sortedBrush = new SolidBrush(Color.FromArgb(46, 204, 113));  // Verde Esmeralda (Ordenado)
-            using var textBrush = new SolidBrush(Color.White);
-            using var fontText = new Font("Segoe UI", count <= 25 ? 8F : 6.5F, FontStyle.Bold);
+            // Tonos limpios y sobrios para visualización técnica
+            using var defaultBrush = new SolidBrush(Color.FromArgb(59, 130, 246));  // Azul acero
+            using var compareBrush = new SolidBrush(Color.FromArgb(220, 38, 38));   // Rojo sobrio (Comparación)
+            using var moveBrush = new SolidBrush(Color.FromArgb(217, 119, 6));      // Ámbar sobrio (Movimiento)
+            using var sortedBrush = new SolidBrush(Color.FromArgb(16, 185, 129));   // Esmeralda sobrio (Ordenado)
+            using var textBrush = new SolidBrush(Color.FromArgb(241, 245, 249));
+            using var fontText = new Font("Consolas", count <= 25 ? 8F : 6.5F, FontStyle.Regular);
 
             int bottomMargin = count <= 50 ? 25 : 6;
             int usableHeight = h - bottomMargin - 15;
@@ -523,7 +530,7 @@ namespace TimSort
 
         /// <summary>
         /// Llena la matriz horizontal DataGridView según el modo seleccionado:
-        /// 1. Evolución por pasadas / hitos (runs y merges), resaltando celdas modificadas en oro/salmón.
+        /// 1. Evolución por pasadas / hitos (runs y merges), resaltando celdas modificadas en azul acero suave.
         /// 2. Bloques horizontales de 40 o 50 elementos por fila para el arreglo actual.
         /// </summary>
         private void PopulateMatrix()
@@ -575,7 +582,7 @@ namespace TimSort
                     var metrics = CurrentStrategy.LastMetrics;
                     if (metrics == null || metrics.Snapshots.Count == 0)
                     {
-                        dgvMatrix.Columns.Add("Info", "Información");
+                        dgvMatrix.Columns.Add("Info", "Informacion");
                         dgvMatrix.Columns[0].Width = 500;
                         int r = dgvMatrix.Rows.Add();
                         dgvMatrix.Rows[r].Cells[0].Value = "Ejecute TimSort ('Ordenar Directo' o 'Visualizar') para registrar las pasadas y cambios.";
@@ -601,11 +608,12 @@ namespace TimSort
                                 var cell = dgvMatrix.Rows[rowIndex].Cells[c];
                                 cell.Value = snapshot.Data[c]?.ToString();
 
-                                // Resaltar celdas modificadas en esta pasada
+                                // Resaltar celdas modificadas en esta pasada con azul acero sutil
                                 if (snapshot.ChangedIndices.Contains(c))
                                 {
-                                    cell.Style.BackColor = Color.Gold;
-                                    cell.Style.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+                                    cell.Style.BackColor = Color.FromArgb(219, 234, 254);
+                                    cell.Style.ForeColor = Color.FromArgb(30, 58, 138);
+                                    cell.Style.Font = new Font("Consolas", 8.5F, FontStyle.Bold);
                                     cell.ToolTipText = $"Modificado en: {snapshot.Phase}";
                                 }
                             }
@@ -654,7 +662,7 @@ namespace TimSort
 
             using var sfd = new SaveFileDialog
             {
-                Title = "Guardar Bitácora de Movimientos TimSort",
+                Title = "Guardar Bitacora de Movimientos TimSort",
                 Filter = "Archivo de Registro (*.log)|*.log|Archivo de Texto (*.txt)|*.txt",
                 FileName = $"movimientos_timsort_{DateTime.Now:yyyyMMdd_HHmmss}.log"
             };
@@ -665,13 +673,13 @@ namespace TimSort
                 {
                     var sb = new StringBuilder();
                     sb.AppendLine("================================================================================");
-                    sb.AppendLine("                     BITÁCORA DE MOVIMIENTOS - TIMSORT                          ");
+                    sb.AppendLine("                     BITACORA DE MOVIMIENTOS - TIMSORT                          ");
                     sb.AppendLine("================================================================================");
                     sb.AppendLine($"Fecha/Hora:           {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
                     sb.AppendLine($"Tipo de dato:         {CurrentStrategy.DisplayName}");
                     sb.AppendLine($"Cantidad elementos:   {CurrentStrategy.Count:N0}");
                     sb.AppendLine($"Total Movimientos:    {CurrentStrategy.LastMetrics.MovementCount:N0}");
-                    sb.AppendLine($"Verificación:         {CurrentStrategy.LastMetrics.VerificationMessage}");
+                    sb.AppendLine($"Verificacion:         {CurrentStrategy.LastMetrics.VerificationMessage}");
                     sb.AppendLine("================================================================================");
                     foreach (var move in CurrentStrategy.LastMetrics.MovementsLog)
                     {
@@ -679,7 +687,7 @@ namespace TimSort
                     }
 
                     File.WriteAllText(sfd.FileName, sb.ToString(), Encoding.UTF8);
-                    MessageBox.Show("¡Bitácora exportada exitosamente!", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Bitacora exportada exitosamente.", "Informacion", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
@@ -692,7 +700,7 @@ namespace TimSort
         {
             if (CurrentStrategy?.LastMetrics == null || CurrentStrategy.LastMetrics.TraceSteps.Count == 0)
             {
-                MessageBox.Show("Aún no hay pasos registrados para exportar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Aun no hay pasos registrados para exportar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -715,11 +723,11 @@ namespace TimSort
                     sb.AppendLine($"Fecha/Hora:           {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
                     sb.AppendLine($"Tipo de dato:         {CurrentStrategy.DisplayName}");
                     sb.AppendLine($"Cantidad elementos:   {CurrentStrategy.Count:N0}");
-                    sb.AppendLine($"Tamaño MinRun:        {m.MinRun}");
+                    sb.AppendLine($"Tamano MinRun:        {m.MinRun}");
                     sb.AppendLine($"Total Comparaciones:  {m.ComparisonCount:N0}");
                     sb.AppendLine($"Total Movimientos:    {m.MovementCount:N0}");
-                    sb.AppendLine($"Tiempo de Ejecución:  {m.ElapsedMilliseconds} ms ({m.ElapsedTicks:N0} ticks)");
-                    sb.AppendLine($"Verificación:         {m.VerificationMessage}");
+                    sb.AppendLine($"Tiempo de Ejecucion:  {m.ElapsedMilliseconds} ms ({m.ElapsedTicks:N0} ticks)");
+                    sb.AppendLine($"Verificacion:         {m.VerificationMessage}");
                     sb.AppendLine("================================================================================");
                     foreach (var step in m.TraceSteps)
                     {
@@ -727,7 +735,7 @@ namespace TimSort
                     }
 
                     File.WriteAllText(sfd.FileName, sb.ToString(), Encoding.UTF8);
-                    MessageBox.Show("¡Traza guardada exitosamente!", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Traza guardada exitosamente.", "Informacion", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
@@ -747,7 +755,9 @@ namespace TimSort
             lblMetricMovements.Text = $"Movimientos (Swaps): {metrics.MovementCount:N0}";
 
             lblMetricVerification.Text = metrics.VerificationMessage;
-            lblMetricVerification.ForeColor = metrics.IsSortedSuccessfully ? Color.ForestGreen : Color.Crimson;
+            lblMetricVerification.ForeColor = metrics.IsSortedSuccessfully
+                ? Color.FromArgb(21, 128, 61)
+                : Color.FromArgb(185, 28, 28);
 
             lblTraceSummary.Text = $"Comparaciones: {metrics.ComparisonCount:N0} | Movimientos: {metrics.MovementCount:N0} | MinRun: {metrics.MinRun} | Tiempo: {metrics.ElapsedMilliseconds} ms";
         }
@@ -758,8 +768,25 @@ namespace TimSort
             lblMetricComparisons.Text = "Comparaciones: 0";
             lblMetricMovements.Text = "Movimientos (Swaps): 0";
             lblMetricVerification.Text = "Estado: Pendiente de ordenamiento.";
-            lblMetricVerification.ForeColor = Color.DarkSlateGray;
+            lblMetricVerification.ForeColor = Color.FromArgb(71, 85, 105);
             lblTraceSummary.Text = "Ejecute TimSort para registrar comparaciones y pasos.";
+        }
+
+        private void UpdateOriginalDisplay<T>(IEnumerable<T>? items)
+        {
+            listBoxOriginal.BeginUpdate();
+            try
+            {
+                listBoxOriginal.DataSource = null;
+                if (items != null)
+                {
+                    listBoxOriginal.DataSource = items.ToList();
+                }
+            }
+            finally
+            {
+                listBoxOriginal.EndUpdate();
+            }
         }
 
         private void UpdateDisplay<T>(IEnumerable<T>? items)
@@ -801,10 +828,5 @@ namespace TimSort
         }
 
         #endregion
-
-        private void chkSound_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
     }
 }

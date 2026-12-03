@@ -35,6 +35,7 @@ namespace TimSort.Services
         void Save(string filePath);
         void Load(string filePath);
         IReadOnlyList<object> GetItems();
+        IReadOnlyList<object> GetOriginalItems();
         void Clear();
     }
 
@@ -44,6 +45,7 @@ namespace TimSort.Services
     public class DataStrategy<T> : IDataStrategy
     {
         private List<T> _data = new();
+        private List<T> _originalData = new();
         private readonly Func<int, List<T>> _generator;
         private readonly IComparer<T> _comparer;
 
@@ -75,6 +77,7 @@ namespace TimSort.Services
         public void Generate(int count)
         {
             _data = _generator(count) ?? new List<T>();
+            _originalData = new List<T>(_data);
             LastMetrics = null;
             RefreshBounds();
         }
@@ -243,6 +246,7 @@ namespace TimSort.Services
                 throw new InvalidOperationException($"No se encontraron elementos válidos de tipo '{DisplayName}' en el archivo.");
             }
             _data = loaded;
+            _originalData = new List<T>(_data);
             LastMetrics = null;
             RefreshBounds();
         }
@@ -252,9 +256,15 @@ namespace TimSort.Services
             return _data.Cast<object>().ToList();
         }
 
+        public IReadOnlyList<object> GetOriginalItems()
+        {
+            return _originalData.Cast<object>().ToList();
+        }
+
         public void Clear()
         {
             _data.Clear();
+            _originalData.Clear();
             LastMetrics = null;
             _minStringWeight = _maxStringWeight = 0;
             _minCharVal = _maxCharVal = 0;

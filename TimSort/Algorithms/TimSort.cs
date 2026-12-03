@@ -31,7 +31,7 @@ namespace TimSort.Algorithms
         {
             if (array == null || array.Count <= 1)
             {
-                message = "✔ Verificado: Arreglo ordenado correctamente (0 o 1 elementos).";
+                message = "[OK] Verificado: Arreglo ordenado correctamente (0 o 1 elementos).";
                 return true;
             }
 
@@ -45,12 +45,12 @@ namespace TimSort.Algorithms
                 if (!valid)
                 {
                     string dirText = ascending ? "ascendente" : "descendente";
-                    message = $"❌ Error de orden en índice {i} y {i + 1}: '{array[i]}' y '{array[i + 1]}' no cumplen orden {dirText}.";
+                    message = $"[ERROR] Error de orden en indice {i} y {i + 1}: '{array[i]}' y '{array[i + 1]}' no cumplen orden {dirText}.";
                     return false;
                 }
             }
 
-            message = $"✔ ¡Ordenamiento Correcto Verificado! (100% de los {array.Count} elementos en orden {(ascending ? "ascendente" : "descendente")}).";
+            message = $"[OK] Ordenamiento verificado ({array.Count:N0} elementos en orden {(ascending ? "ascendente" : "descendente")}).";
             return true;
         }
 
@@ -202,7 +202,10 @@ namespace TimSort.Algorithms
 
             int snapshotIndex = 0;
             // Instantánea Inicial (Paso 0)
-            metrics.Snapshots.Add(new SortStepSnapshot(snapshotIndex++, "0 - Estado Inicial", array.Cast<object>()));
+            if (recordSteps)
+            {
+                metrics.Snapshots.Add(new SortStepSnapshot(snapshotIndex++, "0 - Estado Inicial", array.Cast<object>()));
+            }
 
             metrics.AddStep($"[Inicio TimSort] Total elementos: {n}, MinRun calculado: {minRun}, Dirección: {(ascending ? "Ascendente" : "Descendente")}");
 
@@ -217,12 +220,15 @@ namespace TimSort.Algorithms
                 InsertionSort(array, start, end, ascending, comparer, metrics, modifiedInRun);
 
                 // Registrar snapshot de este run
-                metrics.Snapshots.Add(new SortStepSnapshot(
-                    snapshotIndex++,
-                    $"Run {runNumber} [{start}..{end}]",
-                    array.Cast<object>(),
-                    modifiedInRun.Count > 0 ? modifiedInRun : Enumerable.Range(start, end - start + 1)
-                ));
+                if (recordSteps)
+                {
+                    metrics.Snapshots.Add(new SortStepSnapshot(
+                        snapshotIndex++,
+                        $"Run {runNumber} [{start}..{end}]",
+                        array.Cast<object>(),
+                        modifiedInRun.Count > 0 ? modifiedInRun : Enumerable.Range(start, end - start + 1)
+                    ));
+                }
                 runNumber++;
             }
 
@@ -239,19 +245,25 @@ namespace TimSort.Algorithms
                         var modifiedInMerge = new HashSet<int>();
                         Merge(array, left, mid, right, ascending, comparer, metrics, modifiedInMerge);
 
-                        metrics.Snapshots.Add(new SortStepSnapshot(
-                            snapshotIndex++,
-                            $"Merge {mergeNumber} [{left}..{mid}] con [{mid + 1}..{right}]",
-                            array.Cast<object>(),
-                            modifiedInMerge.Count > 0 ? modifiedInMerge : Enumerable.Range(left, right - left + 1)
-                        ));
+                        if (recordSteps)
+                        {
+                            metrics.Snapshots.Add(new SortStepSnapshot(
+                                snapshotIndex++,
+                                $"Merge {mergeNumber} [{left}..{mid}] con [{mid + 1}..{right}]",
+                                array.Cast<object>(),
+                                modifiedInMerge.Count > 0 ? modifiedInMerge : Enumerable.Range(left, right - left + 1)
+                            ));
+                        }
                         mergeNumber++;
                     }
                 }
             }
 
             // Instantánea Final
-            metrics.Snapshots.Add(new SortStepSnapshot(snapshotIndex, "Fin - Arreglo Ordenado", array.Cast<object>()));
+            if (recordSteps)
+            {
+                metrics.Snapshots.Add(new SortStepSnapshot(snapshotIndex, "Fin - Arreglo Ordenado", array.Cast<object>()));
+            }
 
             // Verificación del orden final
             metrics.IsSortedSuccessfully = VerifySorted(array, ascending, comparer, out string verifyMsg);
