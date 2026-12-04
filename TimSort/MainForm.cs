@@ -29,6 +29,7 @@ namespace TimSort
         private int _visualMoveIdx2 = -1;
         private bool _isFullySorted = false;
         private int _sortedSweepIndex = -1;
+        private bool _lastSortAscending = true;
 
         public MainForm()
         {
@@ -236,6 +237,7 @@ namespace TimSort
             try
             {
                 bool ascending = rbAscending.Checked;
+                _lastSortAscending = ascending;
                 bool recordTrace = chkRecordTrace.Checked;
                 Cursor = Cursors.WaitCursor;
 
@@ -297,6 +299,7 @@ namespace TimSort
             ResetVisualizerState();
 
             bool ascending = rbAscending.Checked;
+            _lastSortAscending = ascending;
             int delayMs = tbSpeed.Value;
             var token = _visualCts.Token;
 
@@ -747,6 +750,30 @@ namespace TimSort
         #endregion
 
         #region Métricas y Visualización General
+
+        private void btnCopyMetrics_Click(object? sender, EventArgs e)
+        {
+            if (CurrentStrategy?.LastMetrics is null)
+            {
+                statusLabel.Text = "No hay metricas disponibles para copiar. Ejecute un ordenamiento primero.";
+                return;
+            }
+
+            var m = CurrentStrategy.LastMetrics;
+            string sentido = _lastSortAscending ? "Ascendente" : "Descendente";
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Resumen de Ejecucion - TimSort");
+            sb.AppendLine($"Tipo de dato: {CurrentStrategy.DisplayName}");
+            sb.AppendLine($"Cantidad de elementos: {CurrentStrategy.Count:N0}");
+            sb.AppendLine($"Sentido: {sentido}");
+            sb.AppendLine($"Tiempo: {m.ElapsedMilliseconds} ms");
+            sb.AppendLine($"Comparaciones: {m.ComparisonCount:N0}");
+            sb.AppendLine($"Movimientos: {m.MovementCount:N0}");
+
+            Clipboard.SetText(sb.ToString());
+            statusLabel.Text = "Metricas copiadas al portapapeles.";
+        }
 
         private void UpdateMetrics(SortMetrics metrics)
         {
