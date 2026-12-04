@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using TimSort.Models;
 using TimSortAlgorithm = TimSort.Algorithms.TimSort;
 
@@ -71,6 +73,7 @@ namespace TimSort.Benchmark
 
             PrintResultsTable(results);
             PrintScenarioSummary(results);
+            ExportResultsToCsv(results);
         }
 
         /// <summary>
@@ -326,6 +329,24 @@ namespace TimSort.Benchmark
             Console.WriteLine(new string('-', 86));
             Console.WriteLine();
             Console.WriteLine($"Verificacion global: {(rows.All(r => r.AllVerified) ? "100% de las corridas ordenadas correctamente." : "Se detectaron errores de ordenamiento.")}");
+        }
+
+        private static void ExportResultsToCsv(List<BenchmarkRow> rows)
+        {
+            string csvPath = Path.GetFullPath("benchmark_results.csv");
+            var sb = new StringBuilder();
+            sb.AppendLine("N,Escenario,TimSort_ms,MergeSort_ms,ArraySort_ms,Comparaciones,Movimientos,Estado");
+
+            foreach (var r in rows)
+            {
+                string estado = r.AllVerified ? "OK" : "ERROR";
+                sb.AppendLine(string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"{r.Size},{r.Scenario},{r.TimSortMedianMs:F4},{r.MergeSortMedianMs:F4},{r.ArraySortMedianMs:F4},{r.TimSortComparisons},{r.TimSortMovements},{estado}"));
+            }
+
+            File.WriteAllText(csvPath, sb.ToString(), Encoding.UTF8);
+            Console.WriteLine($"Resultados exportados a CSV: {csvPath}");
         }
     }
 }
