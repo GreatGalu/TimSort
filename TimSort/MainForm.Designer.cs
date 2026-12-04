@@ -36,6 +36,7 @@ namespace TimSort
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             pnlSidebar = new Panel();
             grpMetrics = new GroupBox();
+            btnCopyMetrics = new Button();
             lblMetricVerification = new Label();
             lblMetricMovements = new Label();
             lblMetricComparisons = new Label();
@@ -130,6 +131,7 @@ namespace TimSort
             // grpMetrics
             // 
             grpMetrics.BackColor = Color.White;
+            grpMetrics.Controls.Add(btnCopyMetrics);
             grpMetrics.Controls.Add(lblMetricVerification);
             grpMetrics.Controls.Add(lblMetricMovements);
             grpMetrics.Controls.Add(lblMetricComparisons);
@@ -140,10 +142,25 @@ namespace TimSort
             grpMetrics.Location = new Point(12, 540);
             grpMetrics.Name = "grpMetrics";
             grpMetrics.Padding = new Padding(10);
-            grpMetrics.Size = new Size(296, 150);
+            grpMetrics.Size = new Size(296, 182);
             grpMetrics.TabIndex = 3;
             grpMetrics.TabStop = false;
             grpMetrics.Text = "Metricas y Verificacion";
+            // 
+            // btnCopyMetrics
+            // 
+            btnCopyMetrics.BackColor = Color.FromArgb(248, 250, 252);
+            btnCopyMetrics.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnCopyMetrics.FlatStyle = FlatStyle.Flat;
+            btnCopyMetrics.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnCopyMetrics.ForeColor = Color.FromArgb(15, 23, 42);
+            btnCopyMetrics.Location = new Point(12, 140);
+            btnCopyMetrics.Name = "btnCopyMetrics";
+            btnCopyMetrics.Size = new Size(272, 28);
+            btnCopyMetrics.TabIndex = 4;
+            btnCopyMetrics.Text = "Copiar métricas";
+            btnCopyMetrics.UseVisualStyleBackColor = false;
+            btnCopyMetrics.Click += btnCopyMetrics_Click;
             // 
             // lblMetricVerification
             // 
@@ -921,6 +938,7 @@ namespace TimSort
         private Label lblSpeed;
         private TrackBar tbSpeed;
         private GroupBox grpMetrics;
+        private Button btnCopyMetrics;
         private Label lblMetricTime;
         private Label lblMetricComparisons;
         private Label lblMetricMovements;
